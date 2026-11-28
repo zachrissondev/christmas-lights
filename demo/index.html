@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Lights · Playground</title>
+<link rel="stylesheet" href="../src/christmas-lights.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 40px; font-family: system-ui, sans-serif; color: #e8ecf5;
+         background: linear-gradient(#172033, #0a101c) #0a101c; }
+  h1 { font-size: 20px; margin: 0 0 40px; }
+  h2 { font-size: 14px; margin: 36px 0 12px; color: #aab4c8; }
+  .layout { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .card { background: #111827; border: 1px solid #ffffff22; border-radius: 22px;
+          min-height: 520px; padding: 190px 40px 40px; box-shadow: 0 20px 50px #0008; }
+  .card h3 { text-align: center; margin: 0 0 24px; }
+  .card input, .card button { width: 100%; padding: 14px; margin-bottom: 14px; border-radius: 10px;
+          border: 1px solid #ffffff33; background: #ffffff18; color: inherit; font: inherit; }
+  .card button { background: #41587a; cursor: pointer; }
+  .panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .panel label { display: grid; gap: 4px; font-size: 12px; color: #aab4c8; }
+  .panel select, .panel input { padding: 6px; background: #1d2740; color: #e8ecf5; border: 1px solid #ffffff22; border-radius: 6px; }
+  .panel .check { display: flex; gap: 8px; align-items: center; }
+  pre { background: #05080f; padding: 14px; border-radius: 10px; white-space: pre-wrap; word-break: break-word; font-size: 13px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .box { background: #0d1424; border-radius: 12px; height: 180px; padding: 12px;
+         display: flex; align-items: flex-end; font: 12px monospace; }
+  .bar { background: #1f2a44; padding: 18px; text-align: center; }
+  @media (max-width: 760px) { body { padding: 24px 16px; } .layout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>🎄 Christmas Lights — Playground</h1>
+
+<div class="layout">
+  <div id="preview" class="card christmas-lights cl-cascade cl-drop-in cl-garland" data-length="100">
+    <h3>Welcome back</h3>
+    <input placeholder="Username">
+    <input placeholder="Password" type="password">
+    <button type="button">Sign in</button>
+  </div>
+
+  <div>
+    <div class="panel">
+      <label>Animation
+        <select data-group="animation">
+          <option>cascade</option><option>twinkle</option><option>sequence</option>
+          <option>wave</option><option>breathe</option><option>steady</option>
+        </select>
+      </label>
+      <label>Colors
+        <select data-group="color">
+          <option>multicolor</option><option>warm</option><option>cool</option><option>white</option>
+          <option>gold</option><option>rgb</option><option>red-green</option><option>red-white</option>
+          <option>blue-white</option><option>red-green-gold</option><option value="">custom</option>
+        </select>
+      </label>
+      <label>Custom colors (data-colors)
+        <input id="custom" value="rgb(255,0,200), #00e5ff">
+      </label>
+      <label>Side
+        <select data-group="side">
+          <option>top</option><option>bottom</option><option>left</option><option>right</option>
+        </select>
+      </label>
+      <label>Length <input id="length" type="range" min="30" max="220" value="100"></label>
+      <label>Spacing <input id="spacing" type="range" min="10" max="60" value="22"></label>
+      <label>Bulb size <input id="size" type="range" min="1.5" max="6" step="0.5" value="3"></label>
+      <label>Speed <input id="speed" type="range" min="0.2" max="3" step="0.1" value="1"></label>
+      <label class="check"><input type="checkbox" data-flag="outside"> outside</label>
+      <label class="check"><input type="checkbox" data-flag="drop-in" checked> drop in</label>
+      <label class="check"><input type="checkbox" data-flag="wind"> wind</label>
+      <label class="check"><input type="checkbox" data-flag="color-per-strand"> color per strand</label>
+      <label class="check"><input type="checkbox" data-flag="reverse"> reverse</label>
+      <label class="check"><input type="checkbox" data-flag="green-wire"> green wire</label>
+      <label class="check"><input type="checkbox" data-flag="off"> off</label>
+      <label class="check"><input type="checkbox" data-flag="always-animate"> always animate</label>
+    </div>
+
+    <h2>Garland</h2>
+    <div class="panel">
+      <label class="check"><input type="checkbox" data-flag="garland" checked> garland</label>
+      <label class="check"><input type="checkbox" data-flag="frame"> frame</label>
+      <label class="check"><input type="checkbox" data-flag="no-strands"> no strands</label>
+      <label class="check"><input type="checkbox" data-flag="snowy"> snowy</label>
+      <label class="check"><input type="checkbox" data-flag="no-baubles"> no baubles</label>
+      <label class="check"><input type="checkbox" data-flag="no-garland-lights"> no garland lights</label>
+      <label>Baubles
+        <select data-group="baubles">
+          <option value="">red, gold, silver</option><option value="baubles-red">red</option>
+          <option value="baubles-gold">gold</option><option value="baubles-silver">silver</option>
+          <option value="baubles-gold-silver">gold &amp; silver</option><option value="baubles-red-gold">red &amp; gold</option>
+          <option value="baubles-blue-silver">blue &amp; silver</option><option value="baubles-multicolor">multicolor</option>
+        </select>
+      </label>
+      <label>Finish
+        <select data-attr="finish">
+          <option value="">mixed</option><option>glossy</option><option>matte</option><option>glitter</option>
+        </select>
+      </label>
+      <label>Garland lights
+        <select data-attr="garland-colors">
+          <option value="">warm</option><option value="white">white</option>
+          <option value="multicolor">multicolor</option><option value="strands">same as strands</option>
+        </select>
+      </label>
+      <label>Light animation
+        <select data-attr="garland-animation">
+          <option value="">twinkle</option><option>steady</option><option>sequence</option>
+          <option>wave</option><option>breathe</option>
+        </select>
+      </label>
+      <label>Foliage <input data-attr="foliage" type="color" value="#2c7a34"></label>
+      <label>Thickness <input id="thickness" type="range" min="18" max="70" value="36"></label>
+      <label>Bauble size <input id="bauble-size" type="range" min="4" max="20" value="9"></label>
+      <label>Bauble spacing <input id="bauble-spacing" type="range" min="20" max="120" value="45"></label>
+      <label>Droop <input id="droop" type="range" min="0" max="80" value="0"></label>
+      <label>Swags (0 = auto) <input id="swags" type="range" min="0" max="5" value="0"></label>
+      <label>Offset <input id="offset" type="range" min="-30" max="60" value="0"></label>
+    </div>
+    <h2>Copy this into your app</h2>
+    <pre id="code"></pre>
+  </div>
+</div>
+
+<h2>Frame: a garland all around the element</h2>
+<div class="box christmas-lights cl-garland cl-frame cl-no-strands"
+     style="max-width:420px; height:260px; margin:30px 20px; border-radius:24px">cl-garland cl-frame cl-no-strands</div>
+
+<h2>Swag garland, no strands</h2>
+<div class="box christmas-lights cl-garland cl-no-strands cl-baubles-red"
+     data-thickness="52" data-droop="60" data-swags="1" style="height:170px"></div>
+
+<h2>Two snowy swags, gold and silver</h2>
+<div class="box christmas-lights cl-garland cl-no-strands cl-snowy cl-baubles-gold-silver"
+     data-thickness="42" data-droop="40" data-swags="2" style="height:140px"></div>
+
+<h2>Hanging below a header</h2>
+<div class="bar christmas-lights cl-bottom cl-outside cl-twinkle cl-wind" data-length="70">My header</div>
+<div style="height:90px"></div>
+
+<h2>Variants</h2>
+<div class="row">
+  <div class="box christmas-lights cl-warm cl-twinkle">cl-warm cl-twinkle</div>
+  <div class="box christmas-lights cl-red-green cl-sequence">cl-red-green cl-sequence</div>
+  <div class="box christmas-lights cl-cool cl-cascade cl-dense">cl-cool cl-cascade cl-dense</div>
+</div>
+
+<h2>CSS-only version (no JavaScript)</h2>
+<div class="row">
+  <div class="box christmas-lights-css">christmas-lights-css</div>
+  <div class="box christmas-lights-css christmas-lights-css--red-green-gold">christmas-lights-css--red-green-gold</div>
+  <div class="box christmas-lights-css christmas-lights-css--cool christmas-lights-css--cascade">--cool --cascade</div>
+</div>
+
+<script src="../src/christmas-lights.js"></script>
+<script>
+  (function () {
+    var preview = document.getElementById('preview');
+    var code = document.getElementById('code');
+    var selects = document.querySelectorAll('[data-group]');
+    var flags = document.querySelectorAll('[data-flag]');
+    var extras = document.querySelectorAll('[data-attr]');
+    var defaults = { length: '80', spacing: '22', size: '3', speed: '1', thickness: '36',
+      'bauble-size': '9', 'bauble-spacing': '45', droop: '0', swags: '0', offset: '0' };
+
+    function apply() {
+      var classes = ['christmas-lights'];
+      selects.forEach(function (s) { if (s.value) classes.push('cl-' + s.value); });
+      flags.forEach(function (f) { if (f.checked) classes.push('cl-' + f.dataset.flag); });
+      preview.className = 'card ' + classes.join(' ');
+
+      var attrs = '';
+      function set(name, value, keep) {
+        if (keep) {
+          preview.setAttribute(name, value);
+          attrs += ' ' + name + '="' + value + '"';
+        } else {
+          preview.removeAttribute(name);
+        }
+      }
+      Object.keys(defaults).forEach(function (k) {
+        var v = document.getElementById(k).value;
+        set('data-' + k, v, v !== defaults[k]);
+      });
+      extras.forEach(function (field) {
+        var untouched = field.type === 'color' && field.value === '#2c7a34';
+        set('data-' + field.dataset.attr, field.value, field.value && !untouched);
+      });
+      var color = document.querySelector('[data-group="color"]').value;
+      var custom = document.getElementById('custom').value;
+      set('data-colors', custom, !color && custom);
+
+      code.textContent = '<div class="' + classes.join(' ') + '"' + attrs + '>\n  ...\n</div>';
+    }
+
+    document.querySelectorAll('.panel').forEach(function (p) { p.addEventListener('input', apply); });
+    apply();
+  })();
+</script>
+</body>
+</html>

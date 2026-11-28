@@ -1,0 +1,21 @@
+{
+  "name": "christmas-lights",
+  "version": "1.0.0",
+  "description": "Realistic Christmas icicle lights and garlands for any HTML element. Zero dependencies.",
+  "keywords": ["christmas", "lights", "icicle", "garland", "canvas", "holiday", "decoration", "css"],
+  "license": "MIT",
+  "author": "czachrisson",
+  "repository": { "type": "git", "url": "https://github.com/ZachrissonDev/christmas-lights.git" },
+  "main": "src/christmas-lights.js",
+  "style": "src/christmas-lights.css",
+  "files": ["src"],
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "build:css": "node tools/build-css.js",
+    "media": "node tools/record-media.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}
