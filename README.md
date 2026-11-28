@@ -85,6 +85,19 @@ With a garland, the garland stays put and the strands move below it:
 
 <img src="docs/media/palettes.webp" alt="Six of the color palettes" width="100%">
 
+### Light backgrounds
+
+The default colors are made for dark pages. On a white or light one, add `data-style="light"`:
+brighter branches, pale unlit bulbs, softer shadows and halos, and a wire you can actually see.
+
+<img src="docs/media/light-style.webp" alt="Garland frame on white, default colors above and data-style light below" width="100%">
+
+```html
+<div class="christmas-lights cl-garland cl-frame" data-style="light">
+```
+
+If your app has a theme switch, change the attribute and it redraws on its own.
+
 ### Garland styles
 
 <img src="docs/media/garlands.webp" alt="Swag garland with red baubles, snowy garland and thick multicolor garland" width="100%">
@@ -182,6 +195,7 @@ Every modifier goes next to the `christmas-lights` class. Defaults are in **bold
 | `data-margin` | Free space at both ends of the wire, px | follows `border-radius` |
 | `data-offset` | Moves the decoration out of the element, px (negative: inward) | `0` |
 | `data-z-index` | `z-index` of the canvas | `1` |
+| `data-style` | `light` for light backgrounds, `dark` for dark ones | `dark` |
 
 ### Garland
 
@@ -277,7 +291,7 @@ Can't run JavaScript? [`src/christmas-lights.css`](src/christmas-lights.css) is 
 | Lights don't move | Your system has animations turned off (`prefers-reduced-motion`). Add `cl-always-animate` if you want to override it. |
 | Decoration is cut off | The element or a parent has `overflow: hidden`. Wrap the element and put the classes on the wrapper, with the same size and `border-radius`. |
 | Lights cover my content | Add padding, or lower `data-length` / `data-thickness`. |
-| Hard to see | The glow is designed for dark backgrounds. |
+| Dark edges or washed out on a white page | Add `data-style="light"`. |
 | Nothing on an `input` or `img` | Use a container element. |
 
 An element with `position: static` is switched to `relative` while decorated.

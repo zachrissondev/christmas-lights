@@ -201,6 +201,20 @@ test.describe('options', () => {
     });
   }
 
+  for (const classes of ['', 'cl-garland']) {
+    test(`data-style="light" changes ${classes || 'the strands'}, "dark" is the default`, async ({ page }) => {
+      const plain = await still(page, classes);
+      expect(await still(page, classes, 'data-style="dark"')).toBe(plain);
+      expect(await still(page, classes, 'data-style="light"')).not.toBe(plain);
+    });
+  }
+
+  test('switching data-style redraws', async ({ page }) => {
+    const dark = await still(page, 'cl-garland');
+    await page.evaluate(() => document.querySelector('#a').setAttribute('data-style', 'light'));
+    await expect.poll(() => pixels(page)).not.toBe(dark);
+  });
+
   test('ignores invalid colors', async ({ page }) => {
     const expected = await still(page, '', 'data-colors="red"');
     const actual = await still(page, '', 'data-colors="red, not-a-color"');
@@ -300,4 +314,19 @@ test('the demo page works', async ({ page }) => {
   await expect(page.locator('#preview > canvas')).toHaveCount(1);
   await page.getByLabel('frame').check();
   await expect(page.locator('#code')).toContainText('cl-frame');
+});
+
+test('the demo switches between light and dark', async ({ page }) => {
+  await page.goto(pathToFileURL(path.join(ROOT, 'demo', 'index.html')).href);
+  const lights = page.locator('.christmas-lights');
+  const lit = page.locator('.christmas-lights[data-style="light"]');
+
+  await page.getByRole('button', { name: 'Light mode' }).click();
+  await expect(page.locator('body')).toHaveClass('light');
+  await expect(lit).toHaveCount(await lights.count());
+  await expect(page.locator('#code')).toContainText('data-style="light"');
+
+  await page.getByRole('button', { name: 'Dark mode' }).click();
+  await expect(lit).toHaveCount(0);
+  await expect(page.locator('#code')).not.toContainText('data-style');
 });

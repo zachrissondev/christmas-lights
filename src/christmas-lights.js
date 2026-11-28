@@ -35,7 +35,7 @@
   var ATTRIBUTES = ['class', 'data-colors', 'data-length', 'data-spacing', 'data-bulb-spacing',
     'data-size', 'data-speed', 'data-wind-strength', 'data-margin', 'data-z-index', 'data-offset', 'data-droop',
     'data-swags', 'data-thickness', 'data-foliage', 'data-baubles', 'data-finish',
-    'data-bauble-size', 'data-bauble-spacing', 'data-garland-colors',
+    'data-bauble-size', 'data-bauble-spacing', 'data-garland-colors', 'data-style',
     'data-garland-light-spacing', 'data-garland-light-size', 'data-garland-animation'];
 
   var BAUBLE_COLORS = {
@@ -162,6 +162,7 @@
     var has = function (n) { return el.classList.contains(PREFIX + n); };
     var colors = readColors(el);
     var size = readNumber(el, 'data-size', has('small') ? 2 : has('large') ? 4.5 : 3, 1);
+    var light = el.getAttribute('data-style') === 'light';   // for light backgrounds
     return {
       side: SIDES.filter(has)[0] || 'top',
       outside: has('outside'),
@@ -182,7 +183,8 @@
       alwaysAnimate: has('always-animate'),
       noSparkle: has('no-sparkle'),
       wire: has('green-wire') ? 'rgba(40,120,70,0.9)'
-        : has('no-wire') ? null : 'rgba(215,225,245,0.42)',
+        : has('no-wire') ? null : light ? 'rgba(95,105,125,0.6)' : 'rgba(215,225,245,0.42)',
+      light: light,
       length: readNumber(el, 'data-length', has('short') ? 45 : has('long') ? 150 : 80, 10),
       spacing: readNumber(el, 'data-spacing', has('dense') ? 14 : has('sparse') ? 38 : 22, 6),
       bulbSpacing: readNumber(el, 'data-bulb-spacing', Math.max(9, size * 4.6), 5),
@@ -209,8 +211,9 @@
     g.fill();
   }
 
-  function getSprite(color, r, dpr) {
-    var key = color + '|' + r + '|' + dpr;
+  // light: softer halos, pale unlit glass and colored sparkles, so nothing looks dirty on white
+  function getSprite(color, r, dpr, light) {
+    var key = color + '|' + r + '|' + dpr + '|' + (light ? 'light' : 'dark');
     if (spriteCache[key]) return spriteCache[key];
 
     var rgb = toRgb(color);
@@ -219,9 +222,9 @@
     var haloSide = r * 11;
     var halo = createSpriteCanvas(haloSide, dpr);
     var gh = halo.g.createRadialGradient(haloSide / 2, haloSide / 2, 0, haloSide / 2, haloSide / 2, haloSide / 2);
-    gh.addColorStop(0, rgba(rgb, 0.85));
-    gh.addColorStop(0.22, rgba(rgb, 0.42));
-    gh.addColorStop(0.55, rgba(rgb, 0.1));
+    gh.addColorStop(0, rgba(rgb, light ? 0.6 : 0.85));
+    gh.addColorStop(0.22, rgba(rgb, light ? 0.26 : 0.42));
+    gh.addColorStop(0.55, rgba(rgb, light ? 0.05 : 0.1));
     gh.addColorStop(1, rgba(rgb, 0));
     halo.g.fillStyle = gh;
     halo.g.fillRect(0, 0, haloSide, haloSide);
@@ -230,8 +233,8 @@
     var bulbSide = r * 3;
     var lit = createSpriteCanvas(bulbSide, dpr);
     var gb = lit.g.createRadialGradient(bulbSide / 2, bulbSide / 2, 0, bulbSide / 2, bulbSide / 2, r * 1.25);
-    gb.addColorStop(0, '#fff');
-    gb.addColorStop(0.35, rgba(lighten(rgb, 0.65), 1));
+    gb.addColorStop(0, light ? rgba(lighten(rgb, 0.65), 1) : '#fff');
+    gb.addColorStop(0.35, rgba(lighten(rgb, light ? 0.08 : 0.65), 1));
     gb.addColorStop(0.75, rgba(rgb, 1));
     gb.addColorStop(1, rgba(rgb, 0));
     lit.g.fillStyle = gb;
@@ -239,9 +242,10 @@
 
     // unlit bulb: tinted glass with a reflection
     var glass = createSpriteCanvas(bulbSide, dpr);
-    glass.g.fillStyle = rgba(rgb.map(function (v) { return Math.round(v * 0.5); }), 0.95);
+    glass.g.fillStyle = light ? rgba(lighten(rgb, 0.12), 0.95)
+      : rgba(rgb.map(function (v) { return Math.round(v * 0.5); }), 0.95);
     fillCircle(glass.g, bulbSide / 2, bulbSide / 2, r);
-    glass.g.fillStyle = 'rgba(255,255,255,0.35)';
+    glass.g.fillStyle = light ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.35)';
     fillCircle(glass.g, bulbSide / 2 - r * 0.3, bulbSide / 2 - r * 0.3, r * 0.28);
 
     // star-shaped sparkle
@@ -253,7 +257,7 @@
       var len = (flareSide / 2) * ray[1];
       var gr = d.createLinearGradient(-len, 0, len, 0);
       gr.addColorStop(0, rgba(rgb, 0));
-      gr.addColorStop(0.5, rgba(lighten(rgb, 0.75), 0.95));
+      gr.addColorStop(0.5, rgba(light ? rgb : lighten(rgb, 0.75), 0.95));
       gr.addColorStop(1, rgba(rgb, 0));
       d.save();
       d.rotate(ray[0]);
@@ -300,9 +304,9 @@
     g.stroke();
   }
 
-  function drawBauble(g, x, y, r, rgb, finish, rnd) {
+  function drawBauble(g, x, y, r, rgb, finish, rnd, light) {
     // shadow on the branches
-    g.fillStyle = 'rgba(0,0,0,0.38)';
+    g.fillStyle = light ? 'rgba(0,0,0,0.16)' : 'rgba(0,0,0,0.38)';
     fillCircle(g, x + r * 0.18, y + r * 0.24, r * 1.02);
 
     var glossy = finish === 'glossy';
@@ -310,15 +314,15 @@
     gr.addColorStop(0, shade(rgb, glossy ? 0.8 : 0.35));
     gr.addColorStop(glossy ? 0.2 : 0.3, shade(rgb, glossy ? 0.3 : 0.1));
     gr.addColorStop(0.58, shade(rgb, 0));
-    gr.addColorStop(0.9, shade(rgb, -0.45));
-    gr.addColorStop(1, shade(rgb, -0.6));
+    gr.addColorStop(0.9, shade(rgb, light ? -0.22 : -0.45));
+    gr.addColorStop(1, shade(rgb, light ? -0.3 : -0.6));
     g.fillStyle = gr;
     fillCircle(g, x, y, r);
 
     if (finish === 'glitter') {
       for (var i = 0; i < r * r * 1.1; i++) {
         var a = rnd() * TAU, d = Math.sqrt(rnd()) * r * 0.93;
-        g.fillStyle = rnd() < 0.55 ? shade(rgb, 0.35 + rnd() * 0.5) : shade(rgb, -0.4);
+        g.fillStyle = rnd() < 0.55 ? shade(rgb, 0.35 + rnd() * 0.5) : shade(rgb, light ? -0.2 : -0.4);
         g.fillRect(x + Math.cos(a) * d - 0.5, y + Math.sin(a) * d - 0.5, 1, 1);
       }
     } else {
@@ -375,10 +379,11 @@
         var angle = Math.atan2(q[1] - p[1], q[0] - p[0]) +
           (rnd() < 0.5 ? Math.PI : 0) + (rnd() - 0.5) * 2.1;
         var len = thickness * (minLength + rnd() * 0.28);
+        var tone = cfg.light ? brightness * 0.35 + 0.09 : brightness;
         drawSprig(g,
           p[0] - Math.cos(angle) * len * 0.42, p[1] - Math.sin(angle) * len * 0.42,
           angle, len, thickness * 0.23,
-          color || shade(rgb, Math.max(-0.75, brightness + (rnd() - 0.5) * 0.24)), rnd);
+          color || shade(rgb, Math.max(-0.75, tone + (rnd() - 0.5) * (cfg.light ? 0.16 : 0.24))), rnd);
       }
     }
 
@@ -414,13 +419,13 @@
           addBauble(u + (rnd() < 0.5 ? -1 : 1) * radius * 1.5, (rnd() - 0.5) * thickness * 0.35, radius * 0.65);
         }
       }
-      baubles.forEach(function (o) { drawBauble(g, o.x, o.y, o.r, o.rgb, o.finish, rnd); });
+      baubles.forEach(function (o) { drawBauble(g, o.x, o.y, o.r, o.rgb, o.finish, rnd, cfg.light); });
     }
 
     var lights = [];
     if (G.lights) {
       var n = G.lights.length;
-      var sprites = G.lights.map(function (c) { return getSprite(c, G.lightSize, geo.dpr); });
+      var sprites = G.lights.map(function (c) { return getSprite(c, G.lightSize, geo.dpr, cfg.light); });
       var total = Math.max(1, Math.round(span / G.lightSpacing));
       for (var i = 0; i < total; i++) {
         var lu = start + (span * (i + 0.5)) / total + (rnd() - 0.5) * G.lightSpacing * 0.5;
@@ -595,7 +600,7 @@
     var rnd = seededRandom(inst.seed);
     var pattern = [1, 0.5, 0.78, 0.36, 0.9, 0.62, 0.44, 0.7];   // icicle length rhythm
     var n = cfg.colors.length;
-    var sprites = cfg.colors.map(function (c) { return getSprite(c, r, dpr); });
+    var sprites = cfg.colors.map(function (c) { return getSprite(c, r, dpr, cfg.light); });
     var strands = [];
 
     for (var i = 0; i < count; i++) {

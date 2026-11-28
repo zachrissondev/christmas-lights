@@ -79,6 +79,20 @@ const SCENES = [
       .map((n) => tile(`cl-${n}`, `cl-${n}`, 'data-length="120"')).join('')}</div>`,
   },
   {
+    // the same card on white, with and without data-style="light"
+    name: 'light-style', width: 960, height: 500, seconds: 3,
+    html: `<div style="position:absolute; inset:0; background:#f4f6fa"></div>${[
+      [30, '', 'default (made for dark backgrounds)'],
+      [270, 'data-style="light"', 'data-style="light"'],
+    ].map(([top, attrs, label]) => `
+      <div class="christmas-lights cl-garland cl-frame cl-cascade cl-snowy cl-green-wire"
+           ${attrs} data-length="75" data-thickness="30"
+           style="position:absolute; left:40px; top:${top}px; width:880px; height:200px;
+                  border-radius:18px; background:#fff">
+        <span class="label" style="bottom:42px; color:#4a5570; font-size:16px">${label}</span>
+      </div>`).join('')}`,
+  },
+  {
     name: 'garlands', width: 960, height: 520, seconds: 3,
     html: [
       [10, 'cl-baubles-red', 'data-thickness="52" data-droop="56" data-swags="1"', 'cl-garland cl-baubles-red &middot; data-droop="56"'],

@@ -9,7 +9,10 @@
   * { box-sizing: border-box; }
   body { margin: 0; padding: 24px 40px; font-family: system-ui, sans-serif; color: #e8ecf5;
          background: linear-gradient(#172033, #0a101c) #0a101c; }
-  h1 { font-size: 20px; margin: 0 0 40px; }
+  h1 { font-size: 20px; margin: 0; }
+  header.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 40px; }
+  #theme { padding: 10px 18px; border-radius: 999px; border: 1px solid #ffffff33; background: #ffffff18;
+           color: inherit; font: inherit; cursor: pointer; }
   h2 { font-size: 14px; margin: 36px 0 12px; color: #aab4c8; }
   .layout { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 40px; align-items: start; }
   .card { background: #111827; border: 1px solid #ffffff22; border-radius: 22px;
@@ -27,11 +30,27 @@
   .box { background: #0d1424; border-radius: 12px; height: 180px; padding: 12px;
          display: flex; align-items: flex-end; font: 12px monospace; }
   .bar { background: #1f2a44; padding: 18px; text-align: center; }
+  /* light mode: the button adds body.light and data-style="light" on the lights */
+  body.light { color: #26304a; background: #f4f6fa; }
+  body.light #theme { background: #fff; border-color: #0002; }
+  body.light h2, body.light .panel label { color: #5a6480; }
+  body.light .panel select, body.light .panel input { background: #fff; color: #26304a; border-color: #0002; }
+  body.light .card { background: #fff; border-color: #0002; box-shadow: 0 20px 50px #26304a1f; }
+  body.light .card input { background: #f2f4f8; border-color: #0002; }
+  body.light .card button { color: #fff; }
+  body.light .box.christmas-lights { background: #fff; }
+  body.light .bar { background: #dfe5f0; }
+  body.light pre { color: #e8ecf5; }
+  /* the CSS-only version has no light mode, so its boxes stay dark */
+  body.light .box.christmas-lights-css { color: #e8ecf5; }
   @media (max-width: 760px) { body { padding: 24px 16px; } .layout { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<h1>🎄 Christmas Lights — Playground</h1>
+<header class="top">
+  <h1>🎄 Christmas Lights — Playground</h1>
+  <button id="theme" type="button">☀️ Light mode</button>
+</header>
 
 <div class="layout">
   <div id="preview" class="card christmas-lights cl-cascade cl-drop-in cl-garland" data-length="100">
@@ -156,7 +175,7 @@
   <div class="box christmas-lights cl-cool cl-cascade cl-dense">cl-cool cl-cascade cl-dense</div>
 </div>
 
-<h2>CSS-only version (no JavaScript)</h2>
+<h2>CSS-only version (no JavaScript, dark backgrounds only)</h2>
 <div class="row">
   <div class="box christmas-lights-css">christmas-lights-css</div>
   <div class="box christmas-lights-css christmas-lights-css--red-green-gold">christmas-lights-css--red-green-gold</div>
@@ -200,9 +219,21 @@
       var color = document.querySelector('[data-group="color"]').value;
       var custom = document.getElementById('custom').value;
       set('data-colors', custom, !color && custom);
+      set('data-style', 'light', document.body.classList.contains('light'));
 
       code.textContent = '<div class="' + classes.join(' ') + '"' + attrs + '>\n  ...\n</div>';
     }
+
+    var theme = document.getElementById('theme');
+    theme.addEventListener('click', function () {
+      var light = document.body.classList.toggle('light');
+      theme.textContent = light ? '🌙 Dark mode' : '☀️ Light mode';
+      document.querySelectorAll('.christmas-lights').forEach(function (el) {
+        if (light) el.setAttribute('data-style', 'light');
+        else el.removeAttribute('data-style');
+      });
+      apply();
+    });
 
     document.querySelectorAll('.panel').forEach(function (p) { p.addEventListener('input', apply); });
     apply();
