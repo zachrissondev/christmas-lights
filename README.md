@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/media/hero.webp" alt="Animated icicle lights hanging under a Christmas garland" width="100%">
+<img src="docs/media/hero.webp" alt="Icicle lights swaying in the wind below a Christmas garland" width="100%">
 
 # 🎄 Christmas Lights
 
@@ -12,7 +12,7 @@ Add a class to a `div`. That's it.
 ![vanilla JavaScript](https://img.shields.io/badge/vanilla-JavaScript-f7df1e)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[Quick start](#-quick-start) · [Gallery](#-gallery) · [Reference](#-reference) · [JavaScript API](#-javascript-api) · [CSS-only](#-css-only-version) · [Tests](#-tests) · [▶ Video tour](docs/media/tour.mp4)
+**[✨ Live demo](https://zachrissondev.github.io/christmas-lights/demo/)** · [Quick start](#-quick-start) · [Gallery](#-gallery) · [Reference](#-reference) · [JavaScript API](#-javascript-api) · [CSS-only](#-css-only-version) · [Tests](#-tests) · [▶ Video tour](docs/media/tour.mp4)
 
 </div>
 
@@ -54,6 +54,25 @@ Add a class to a `div`. That's it.
 
 <img src="docs/media/animations.webp" alt="Twinkle, cascade, sequence, wave, breathe and steady animations" width="100%">
 
+### Wind
+
+Add `cl-wind` and the strands sway, more at the tips than at the top. It combines with any animation.
+
+<img src="docs/media/wind.webp" alt="No wind, cl-wind, and cl-wind with data-wind-strength 3" width="100%">
+
+```html
+<div class="christmas-lights cl-wind cl-warm" data-length="220">
+```
+
+With a garland, the garland stays put and the strands move below it:
+
+```html
+<div class="christmas-lights cl-garland cl-wind cl-twinkle" data-droop="26" data-swags="3">
+```
+
+`data-wind-strength` sets how far they move and `data-speed` how fast. With a strong wind, raise
+`data-margin` so the outer strands are not clipped at the edges.
+
 ### Drop-in effect
 
 <img src="docs/media/drop-in.webp" alt="Strands unrolling as they appear" width="100%">
@@ -84,7 +103,7 @@ Add a class to a `div`. That's it.
 <div class="christmas-lights cl-twinkle cl-red-green" data-length="100">...</div>
 ```
 
-**3. Try the playground:** open [`demo/index.html`](demo/index.html) in your browser. Move the controls and copy the generated HTML.
+**3. Try the playground:** use the [live demo](https://zachrissondev.github.io/christmas-lights/demo/), or open [`demo/index.html`](demo/index.html) locally. Move the controls and copy the generated HTML.
 
 ### Using a framework
 
@@ -159,13 +178,14 @@ Every modifier goes next to the `christmas-lights` class. Defaults are in **bold
 | `data-bulb-spacing` | Distance between bulbs, px | size × 4.6 (min 9) |
 | `data-size` | Bulb radius, px | `3` |
 | `data-speed` | Speed multiplier; `0` stops | `1` |
+| `data-wind-strength` | How far `cl-wind` moves the strands (multiplier) | `1` |
 | `data-margin` | Free space at both ends of the wire, px | follows `border-radius` |
 | `data-offset` | Moves the decoration out of the element, px (negative: inward) | `0` |
 | `data-z-index` | `z-index` of the canvas | `1` |
 
 ### Garland
 
-Add `cl-garland`. It covers the wire with pine branches.
+Add `cl-garland`. Pine branches take the place of the horizontal wire, and the strands hang from them.
 
 | Class | Description |
 |---|---|

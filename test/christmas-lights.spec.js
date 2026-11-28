@@ -141,6 +141,16 @@ test.describe('animation', () => {
     });
   }
 
+  test('cl-wind moves otherwise steady lights', async ({ page }) => {
+    await setup(page, '<div id="a" class="host christmas-lights cl-steady cl-wind"></div>');
+    await expectAnimating(page);
+  });
+
+  test('data-wind-strength="0" cancels the wind', async ({ page }) => {
+    await setup(page, '<div id="a" class="host christmas-lights cl-steady cl-wind" data-wind-strength="0"></div>');
+    await expectStill(page);
+  });
+
   test('data-speed="0" stops the animation', async ({ page }) => {
     await setup(page, '<div id="a" class="host christmas-lights" data-speed="0"></div>');
     await expectStill(page);
@@ -196,6 +206,35 @@ test.describe('options', () => {
     const actual = await still(page, '', 'data-colors="red, not-a-color"');
     expect(actual).toBe(expected);
   });
+});
+
+test.describe('main wire', () => {
+  // with the default bulb size (3) the main wire is the only 1.65px line
+  async function mainWireDrawn(page, classes) {
+    await page.addInitScript(() => {
+      const proto = CanvasRenderingContext2D.prototype;
+      const original = Object.getOwnPropertyDescriptor(proto, 'lineWidth');
+      Object.defineProperty(proto, 'lineWidth', {
+        ...original,
+        set(value) {
+          if (Math.abs(value - 1.65) < 0.001) window.wireDrawn = true;
+          original.set.call(this, value);
+        },
+      });
+    });
+    await setup(page, `<div id="a" class="host christmas-lights ${classes}"></div>`);
+    return page.evaluate(() => !!window.wireDrawn);
+  }
+
+  test('is drawn above plain strands', async ({ page }) => {
+    expect(await mainWireDrawn(page, '')).toBe(true);
+  });
+
+  for (const classes of ['cl-garland', 'cl-garland cl-frame']) {
+    test(`is replaced by ${classes}`, async ({ page }) => {
+      expect(await mainWireDrawn(page, classes)).toBe(false);
+    });
+  }
 });
 
 test.describe('JavaScript API', () => {

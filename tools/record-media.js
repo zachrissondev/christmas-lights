@@ -30,11 +30,10 @@ const SCENES = [
   {
     name: 'hero', width: 960, height: 420, seconds: 4,
     html: `
-      <div class="christmas-lights cl-garland cl-no-strands cl-baubles-red-gold"
+      <div class="christmas-lights cl-garland cl-twinkle cl-wind cl-baubles-red-gold"
            data-thickness="46" data-droop="26" data-swags="3" data-bauble-spacing="52"
-           style="position:absolute; left:0; right:0; top:0; height:130px"></div>
-      <div class="christmas-lights cl-twinkle" data-length="105" data-margin="12"
-           style="position:absolute; left:0; right:0; top:62px; height:190px"></div>
+           data-length="118" data-margin="24" data-wind-strength="2.2"
+           style="position:absolute; left:0; right:0; top:0; height:250px"></div>
       <div style="position:absolute; left:0; right:0; bottom:56px; text-align:center">
         <div style="font:700 62px Georgia, serif; letter-spacing:1px; text-shadow:0 0 24px #ffb34788">Christmas Lights</div>
         <div style="margin-top:12px; font-size:18px; color:#aebbd6">Icicle lights and garlands for any HTML element &middot; zero dependencies</div>
@@ -58,6 +57,16 @@ const SCENES = [
       <div class="christmas-lights cl-drop-in cl-steady" data-length="170" data-spacing="26"
            style="position:absolute; inset:10px 0 0 0"></div>
       <span class="label">cl-drop-in</span>`,
+  },
+  {
+    // steady lights, so the only movement is the wind
+    name: 'wind', width: 960, height: 330, seconds: 4,
+    html: `<div class="grid">${[
+      ['', 'without wind', ''],
+      ['cl-wind', 'cl-wind', ''],
+      ['cl-wind', 'data-wind-strength="3"', 'data-wind-strength="3"'],
+    ].map(([classes, label, attrs]) => tile(`cl-steady cl-warm ${classes}`, label,
+      `data-length="220" data-spacing="30" data-margin="28" ${attrs}`)).join('')}</div>`,
   },
   {
     name: 'animations', width: 960, height: 440, seconds: 4,

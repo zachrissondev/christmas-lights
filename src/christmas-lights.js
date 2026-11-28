@@ -33,7 +33,7 @@
   var ANIMATIONS = ['steady', 'twinkle', 'cascade', 'sequence', 'wave', 'breathe'];
   var SIDES = ['top', 'bottom', 'left', 'right'];
   var ATTRIBUTES = ['class', 'data-colors', 'data-length', 'data-spacing', 'data-bulb-spacing',
-    'data-size', 'data-speed', 'data-margin', 'data-z-index', 'data-offset', 'data-droop',
+    'data-size', 'data-speed', 'data-wind-strength', 'data-margin', 'data-z-index', 'data-offset', 'data-droop',
     'data-swags', 'data-thickness', 'data-foliage', 'data-baubles', 'data-finish',
     'data-bauble-size', 'data-bauble-spacing', 'data-garland-colors',
     'data-garland-light-spacing', 'data-garland-light-size', 'data-garland-animation'];
@@ -176,6 +176,7 @@
       colorPerStrand: has('color-per-strand'),
       dropIn: has('drop-in'),
       wind: has('wind'),
+      windStrength: readNumber(el, 'data-wind-strength', 1, 0),
       reverse: has('reverse'),
       off: has('off'),
       alwaysAnimate: has('always-animate'),
@@ -728,8 +729,9 @@
 
     var visible = [];
 
-    // main wire, sagging a little between strands
-    if (cfg.wire && strands.length) {
+    // main wire, sagging a little between strands (a garland takes its place)
+    if (cfg.wire) ctx.lineWidth = Math.max(0.7, r * 0.32);
+    if (cfg.wire && strands.length && !cfg.garland) {
       var first = strands[0], last = strands[strands.length - 1];
       ctx.strokeStyle = cfg.wire;
       ctx.lineWidth = Math.max(1, r * 0.55);
@@ -755,7 +757,7 @@
         if (progress < 1) reach = strand.v0 + (strand.length + 1) * (progress * progress * (3 - 2 * progress));
       }
 
-      var sway = cfg.wind && !still ? Math.sin(t * 1.4 * strand.rate + strand.phase) * 5 : 0;
+      var sway = cfg.wind && !still ? Math.sin(t * 1.4 * strand.rate + strand.phase) * 5 * cfg.windStrength : 0;
       var prevU = strand.u, prevV = strand.v0;
       var points = [];
 
